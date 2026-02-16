@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎧 Hindi → English Subtitle Translator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <h1>🎧 Hindi → English Subtitle Translator</h1>
+  <input type="file" id="audioFile" accept="audio/*" />
+  <br>
+  <button onclick="uploadAndTranslate()">Upload and Translate</button>
+  <div id="result"></div>
+
+  <script>
+    async function uploadAndTranslate() {
+      const fileInput = document.getElementById("audioFile");
+      const resultDiv = document.getElementById("result");
+
+      if (!fileInput.files.length) {
+        alert("Please upload an audio file!");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      resultDiv.innerHTML = "⏳ Translating... please wait.";
+
+      try {
+        const res = await fetch("/translate-audio", {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          resultDiv.innerHTML = "❌ Error: " + data.error;
+        } else {
+          resultDiv.innerHTML = `
+            <h3>🪔 Hindi:</h3>
+            <pre>${data.hindi_text}</pre>
+            <h3>🌍 English:</h3>
+            <pre>${data.english_text}</pre>
+          `;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = "❌ Error: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
+

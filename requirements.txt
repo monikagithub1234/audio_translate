@@ -1,0 +1,5 @@
+flask
+flask-cors
+openai-whisper
+googletrans==4.0.2
+ffmpeg-python
